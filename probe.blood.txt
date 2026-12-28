@@ -1,0 +1,7 @@
+namespace appcli
+
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let flags = normalize(["-port=8123"],["port"])
+    std.sys.Stdio.write_out(flags[0])?
+    0
+}

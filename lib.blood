@@ -1,0 +1,43 @@
+namespace appcli
+
+/// Only the caller's named options receive Go's optional second dash.
+pub fn normalize(args: Vec<str>, names: [str]) -> Vec<str> {
+    let result: Vec<str> = []
+    let literal = false
+    for arg in args {
+        let single = false
+        if arg == "--" { literal = true }
+        if !literal {
+            for name in names {
+                if arg == "-$name" || arg.starts_with("-$name=") { single = true }
+            }
+        }
+        result.push(if single { "-$arg" } else { arg.clone() })
+    }
+    move result
+}
+
+/// Apply file, environment, then explicit flags. App schemas own validation.
+pub fn load<T: config.Config>(file: Option<str>, keys: [(str,str)], move flags: Vec<(str,str)>) -> T
+    needs { std.sys.Env, std.sys.Fs } fails { config.Error } {
+    let loader = config.Loader.new()
+    if file is .Some(path) { loader = loader.with_toml_file(path) }
+    let env: Vec<(str,str)> = []
+    for (key,name) in keys {
+        if std.sys.Env.var(name) is .Some(value) { env.push((key.clone(),value.clone())) }
+    }
+    loader.with_override_pairs(move env).with_override_pairs(move flags).decode<T>()?
+}
+
+pub fn plain(requested: bool) -> bool needs { std.sys.Env } {
+    requested || std.sys.Env.var("NO_COLOR") is .Some(_)
+}
+
+pub fn parse<T: cli.Command>(name: str, version: str, args: Vec<str>, aliases: [str]) -> T fails { cli.Usage } {
+    cli.parse_versioned<T>(name,version,normalize(args,aliases))?
+}
+
+test "allowlisted aliases and literal boundary" {
+    let v = normalize(["-port=80","-p","--","-port"],["port"])
+    assert v[0] == "--port=80" && v[1] == "-p" && v[3] == "-port"
+}

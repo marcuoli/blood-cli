@@ -1,0 +1,7 @@
+Package {
+    name: "appcli"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "config", source: .Blood, caps: [.Env, .Fs] }
+    ]
+}
