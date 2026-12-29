@@ -1,6 +1,6 @@
 # blood-cli
 
-Command-line defaults for Blood 0.0.25. The import namespace is `appcli`. Licensed under UPL 1.0.
+Command-line defaults for Blood 0.0.26. The import namespace is `appcli`. Licensed under UPL 1.0.
 
 ## Usage
 
@@ -16,7 +16,7 @@ Use a fixed allowlist. Treat usage errors as untrusted text and redact sensitive
 
 ## Reproduce the contract
 
-Use the official [Blood toolchain](https://github.com/anomalyco/blood/releases/tag/v0.0.25).
+Use the official [Blood toolchain](https://github.com/anomalyco/blood/releases/tag/v0.0.26).
 From an isolated checkout run the following commands.
 
 ```sh
